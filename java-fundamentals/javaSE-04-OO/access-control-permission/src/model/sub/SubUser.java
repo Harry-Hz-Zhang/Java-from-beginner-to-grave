@@ -1,4 +1,10 @@
 package model.sub;
 
-public class SubUser {
+import model.User;
+
+public class SubUser extends User {
+    public void Test() {
+        System.out.println();
+    }
+
 }
