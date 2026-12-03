@@ -17,6 +17,7 @@
         <module>javaSE-01-basic-grammar</module>
         <module>javaSE-11-thread</module>
         <module>javaSE-04-OO</module>
+        <module>javaSE-00-acm</module>
     </modules>
 
     <properties>
