@@ -14,7 +14,7 @@
 
     <!-- 每一章一个子模块；新增章节时在这里登记一行即可 -->
     <modules>
-        <module>javaSE-01-basic</module>
+        <module>javaSE-01-basic-grammar</module>
         <module>javaSE-11-thread</module>
         <module>javaSE-04-OO</module>
     </modules>
