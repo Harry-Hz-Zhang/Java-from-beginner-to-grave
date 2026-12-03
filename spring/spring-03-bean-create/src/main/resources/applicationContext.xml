@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!--需要指定简单工厂模式中的工厂类。以及静态方法方法名。-->
+    <bean id="starBean" class="org.harry.spring.StarFactory" factory-method="get"></bean>
+
+    <!--在Spring配置文件中指定factory-bean以及factory-method-->
+    <bean id="orderFactory" class="org.harry.spring.OrderFactory"/>
+<!--    首先：FactoryBean 是干什么的？ 本身是一个 Bean 已经纳入 IOC 容器，-->
+<!--    协助 Spring 框架完成 Bean 的实例化-->
+<!--    BeanFactory 是一个 Bean 吗？ 不是的，不纳入 IOC-->
+    <bean id="orderBean" factory-bean="orderFactory" factory-method="get"/>
+
+<!--    如下也是一种 工厂 的写法，只是由于 implements 了 FactoryBean 所以可以不用写上 factory-bean 以及 method-->
+    <bean id="personBean" class="org.harry.spring.PersonFactoryBean"/>
+
+<!--    平时写 <bean id="x" class="A"/>，意思是让 Spring 创建一个 A 实例，把它放进容器，之后按 id 取出 A。-->
+
+<!--    当 A 实现了 FactoryBean<T> 接口时，Spring 仍然会创建 A 这个对象，
+        但它不把 A 对外暴露，而是调用 A 的 getObject() 方法，把返回结果注册到容器的那个 id 上。
+        class 写的类是内部执行创建工作的工厂类，而 id 指向的是创建结果 也就是 Date
+        如果确实需要使用这个工厂类本身，就必须在 id 前面加一个 &，例如 getBean("&personBean")。-->
+
+    <bean id="dateBean" class="org.harry.spring.DateFactoryBean">
+        <constructor-arg name="date" value="1999-10-11"/>
+    </bean>
+    <bean id="studentBean" class="org.harry.spring.Student">
+        <property name="birth" ref="dateBean"/>
+    </bean>
+
+</beans>
