@@ -16,6 +16,7 @@
 
     <modules>
         <module>hello-java</module>
+        <module>language-basics</module>
         <module>variable</module>
         <module>data-type</module>
         <module>operator</module>
