@@ -4,7 +4,7 @@
        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
 
     <!-- 注入 Map -->
-    <bean id="peopleBean" class="org.harry.simple.entity.People">
+    <bean id="peopleBean" class="org.harry.spring.entity.People">
         <property name="addrs">
             <map>
                 <!-- 属性类型是 Map<Integer, String>，

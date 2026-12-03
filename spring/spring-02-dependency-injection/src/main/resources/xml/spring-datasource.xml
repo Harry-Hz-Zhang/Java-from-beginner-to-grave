@@ -4,7 +4,7 @@
        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
 
     <!-- 给数据源的四个属性注入值，这是简单类型注入最经典的用法 -->
-    <bean id="dataSource" class="org.harry.simple.pool.MyDataSource">
+    <bean id="dataSource" class="org.harry.spring.pool.MyDataSource">
         <property name="driver" value="com.mysql.cj.jdbc.Driver"/>
         <property name="url" value="jdbc:mysql://localhost:3306/spring"/>
         <property name="username" value="root"/>
