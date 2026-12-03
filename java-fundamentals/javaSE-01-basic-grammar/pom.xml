@@ -20,6 +20,8 @@
         <module>variable</module>
         <module>data-type</module>
         <module>operator</module>
+        <module>control-flow</module>
+        <module>method</module>
         <module>package-import</module>
     </modules>
 
