@@ -9,8 +9,7 @@
         <version>1.0-SNAPSHOT</version>
     </parent>
 
-    <groupId>org.harry.spring</groupId>
-    <artifactId>simple-factory</artifactId>
+    <artifactId>factory-method</artifactId>
 
     <properties>
         <maven.compiler.source>21</maven.compiler.source>
