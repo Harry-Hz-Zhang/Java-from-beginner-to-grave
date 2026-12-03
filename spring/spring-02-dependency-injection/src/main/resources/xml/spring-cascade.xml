@@ -4,9 +4,9 @@
        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
 
     <!-- 级联属性赋值 -->
-    <bean id="clazzBean" class="org.harry.simple.entity.Clazz"/>
+    <bean id="clazzBean" class="org.harry.spring.entity.Clazz"/>
 
-    <bean id="studentBean" class="org.harry.simple.entity.Student">
+    <bean id="studentBean" class="org.harry.spring.entity.Student">
         <property name="name" value="张三"/>
 
         <!-- 要点一：下面这两行的顺序不能颠倒。

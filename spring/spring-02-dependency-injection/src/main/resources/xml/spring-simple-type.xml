@@ -4,7 +4,7 @@
        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
 
     <!-- 给简单类型（int）注入值 -->
-    <bean id="userBean" class="org.harry.simple.entity.User">
+    <bean id="userBean" class="org.harry.spring.entity.User">
         <!-- 简单类型用 value 属性赋值，不能用 ref；
              "20" 是字符串，Spring 的类型转换器会先把它转成 int 再调用 setAge -->
         <property name="age" value="20"/>

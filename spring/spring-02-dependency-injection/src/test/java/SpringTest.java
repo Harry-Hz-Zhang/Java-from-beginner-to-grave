@@ -1,5 +1,5 @@
-import org.harry.simple.controller.OrderController;
-import org.harry.simple.controller.UserController;
+import org.harry.spring.controller.OrderController;
+import org.harry.spring.controller.UserController;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;

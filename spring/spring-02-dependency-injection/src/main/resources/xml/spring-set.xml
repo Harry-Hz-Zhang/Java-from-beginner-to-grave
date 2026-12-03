@@ -4,7 +4,7 @@
        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
 
     <!-- 练习七：注入 Set，无序不可重复 -->
-    <bean id="peopleBean" class="org.harry.simple.entity.People">
+    <bean id="peopleBean" class="org.harry.spring.entity.People">
         <property name="phones">
             <set>
                 <!-- 每个号码都写了两遍，执行后只剩三个，这就是 Set 的「去重」 -->

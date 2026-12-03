@@ -5,11 +5,11 @@
 
     <import resource="classpath:applicationContext.xml"/>
 
-    <bean id="orderControllerBean" class="org.harry.simple.controller.OrderController">
+    <bean id="orderControllerBean" class="org.harry.spring.controller.OrderController">
         <constructor-arg index="0" ref="orderServiceBean"/>
     </bean>
 
-    <bean id="orderServiceBean" class="org.harry.simple.service.impl.OrderServiceImpl">
+    <bean id="orderServiceBean" class="org.harry.spring.service.impl.OrderServiceImpl">
         <constructor-arg index="0" ref="orderDaoBean"/>
         <constructor-arg index="1" ref="userDaoBean"/>
     </bean>
@@ -22,5 +22,5 @@
 <!--    其实哪怕是写成这个样子，也是对的， spring 的这部分语法是很健壮的 -->
 
 
-    <bean id="orderDaoBean" class="org.harry.simple.dao.impl.OrderDaoImpl"> </bean>
+    <bean id="orderDaoBean" class="org.harry.spring.dao.impl.OrderDaoImpl"> </bean>
 </beans>

@@ -4,7 +4,7 @@
        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
 
     <!-- 练习九：注入 Properties，用 props 套 prop 完成 -->
-    <bean id="peopleBean" class="org.harry.simple.entity.People">
+    <bean id="peopleBean" class="org.harry.spring.entity.People">
         <property name="properties">
             <props>
                 <prop key="driver">com.mysql.cj.jdbc.Driver</prop>

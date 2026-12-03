@@ -4,7 +4,7 @@
        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
 
     <!-- 注入 List，有序可重复 -->
-    <bean id="peopleBean" class="org.harry.simple.entity.People">
+    <bean id="peopleBean" class="org.harry.spring.entity.People">
         <property name="names">
             <list>
                 <value>铁锤</value>

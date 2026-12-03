@@ -4,7 +4,7 @@
        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
 
     <!-- 数组中的元素是简单类型，用 array 套 value -->
-    <bean id="personBean" class="org.harry.simple.entity.Person">
+    <bean id="personBean" class="org.harry.spring.entity.Person">
         <property name="favoriteFoods">
             <array>
                 <value>鸡排</value>

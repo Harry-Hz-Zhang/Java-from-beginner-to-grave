@@ -4,7 +4,7 @@
        xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
 
     <!-- 默认情况下是单例的 -->
-    <bean id="sb" class="org.harry.simple.Bean.SpringBean"/>
+    <bean id="sb" class="org.harry.spring.Bean.SpringBean"/>
 
     <!--    如果想让Spring的Bean对象以多例的形式存在，可以在bean标签中指定scope属性的值为：prototype
             这样Spring会在每一次执行getBean()方法的时候创建Bean对象，调用几次则创建几次。-->

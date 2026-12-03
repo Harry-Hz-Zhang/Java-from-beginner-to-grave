@@ -11,7 +11,17 @@
     <modules>
         <module>spring-01-first</module>
         <module>spring-02-dependency-injection</module>
-        <module>simple-factory</module>
+        <module>simple-factory-method</module>
+        <module>factory-method</module>
+        <module>spring-03-bean-create</module>
+        <module>spring-04-bean-life-cycle</module>
+        <module>spring-05-annotation</module>
+        <module>static-proxy</module>
+        <module>dynamic-proxy</module>
+        <module>spring-06-aspectj</module>
+        <module>spring-07-aop-tx</module>
+        <module>mysql-lab</module>
+        <module>spring-08-mybatis</module>
     </modules>
 
     <properties>

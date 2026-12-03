@@ -16,11 +16,11 @@
         <prop key="password">123456</prop>
     </util:properties>
 
-    <bean id="dataSource1" class="org.harry.simple.pool.MyDataSource1">
+    <bean id="dataSource1" class="org.harry.spring.pool.MyDataSource1">
         <property name="properties" ref="jdbcProps"/>
     </bean>
 
-    <bean id="dataSource2" class="org.harry.simple.pool.MyDataSource2">
+    <bean id="dataSource2" class="org.harry.spring.pool.MyDataSource2">
         <property name="properties" ref="jdbcProps"/>
     </bean>
 
