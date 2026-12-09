@@ -1,0 +1,58 @@
+spring:
+  cloud:
+    gateway:
+      # 全局跨域配置
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origin-patterns: '*'
+            allowed-headers: '*'
+            allowed-methods: '*'
+      default-filters:
+        - AddResponseHeader=X-Response-Red, Blue
+      routes: # 路由规则表配置
+        - id: baidu-route
+          uri: https://www.baidu.com
+          predicates:
+#            - Path=/**
+            - Path=/s
+            - Query=wd,javascript
+            - name: Vip
+              args:
+                name: user
+                value: laodu
+#            - Vip=user,laodu
+#            - name: Query
+#              args:
+#                param: wd
+#                regexp: springcloud
+          order: 100
+        - id: order-route # 路由标识
+          uri: lb://service-order # lb表示采用负载均衡的方式转到 service-order 服务
+          predicates: # 断言
+            - name: Path
+              args:
+                patterns:
+                  - /api/order/**
+                matchTrailingSlash: true  # /api/order/create 和 /api/order/create/ 等效
+
+#            - Path=/api/order/** # 只要是 /api/order开头的请求路径都会走 service-order 服务
+          filters:
+            - RewritePath=/api/order/?(?<segment>.*), /$\{segment}
+            - AddResponseHeader=Hello, World
+#            - OnceToken=token, uuid
+            - name: OnceToken
+              args:
+                name: token
+                value: jwt
+          order: 2
+        - id: product-route
+          uri: lb://service-product
+          predicates:
+            - Path=/api/product/**
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG  # 启用 Gateway 详细日志
+    org.springframework.http.server.reactive: DEBUG  # 查看请求处理细节
+    reactor.netty: DEBUG  # 查看网络层日志

@@ -1,0 +1,11 @@
+spring:
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: admin
+    password: 123456
+    virtual-host: /
+    listener:
+      simple:
+        acknowledge-mode: manual # 把 消息确认 修改为 手动确认 （默认情况下是自动确认）
+        prefetch: 1 # 消费端一次取一条进行消费

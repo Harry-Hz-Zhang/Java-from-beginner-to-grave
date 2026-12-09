@@ -1,0 +1,68 @@
+1. RM向TC申请全局锁。能申请到，RM就有权利继续执行。申请不到全局锁，RM抛异常。
+
+2. 全局锁是为了保证跨服务/跨数据库的并发问题。
+
+3. 全局锁不是物理锁，是逻辑锁。代码实现的，底层采用的是Map集合。
+
+4. 这个Map集合选择的是JUC包下的线程安全的Map：
+	ConcurrentHashMap
+
+5. ConcurrentHashMap 的 key 和 value分别存储什么？
+	key: jdbc:mysql://127.0.0.1:3306/order_db@t_order:1001
+	value: xid
+
+6. 假设最开始 ConcurrentHashMap 中还没有任何数据。
+
+	分支事务（RM）第一次申请全局锁：（xid=1）
+		RM申请的时候，要向TC提交 key。
+		假设RM向TC提交的key是：jdbc:mysql://127.0.0.1:3306/order_db@t_order:1001
+		底层会将key和对应的xid添加到 ConcurrentHashMap 中。能添加成功，就代表全局锁获取成功。
+	
+	分支事务（RM）也去申请全局锁：（xid=1）
+		RM申请的时候，要向TC提交 key。
+		假设RM向TC提交的key是：jdbc:mysql://127.0.0.1:3306/order_db@t_order:1001
+		底层无法将key和对应的xid添加到 ConcurrentHashMap 中，此时会返回当前在 ConcurrentHashMap中的value: xid = 1
+		结果返回的 xid=1，那么这个xid=1和当前分支事务对应的xid是相等的，则也能获取到全局锁。
+	
+	分支事务（RM）也去申请全局锁：（xid=2）
+		RM申请的时候，要向TC提交 key。
+		假设RM向TC提交的key是：jdbc:mysql://127.0.0.1:3306/order_db@t_order:1001
+		底层无法将key和对应的xid添加到 ConcurrentHashMap 中，此时会返回当前在 ConcurrentHashMap中的value: xid = 1
+		结果返回的 xid=1，那么这个xid=1和当前分支事务对应的xid=2是不相等的，则不能获取到全局锁。
+
+7. 对应的代码：
+
+public class GlobalLockManager {
+    private ConcurrentHashMap<String, String> lockMap = new ConcurrentHashMap<>();
+    
+	 // 申请全局锁的过程实际上是：RM去申请数据的操作权限去了。
+	 // 能申请到全局锁，表示RM有这个权限操作这个数据。这个数据目前没有并发。
+	 // RM1: key=jdbc:mysql://127.0.0.1:3306/order_db@t_order:1001 （xid=1）
+	 // RM2: key=jdbc:mysql://127.0.0.1:3306/order_db@t_order:1001 （xid=1）
+	 // RM3: key=jdbc:mysql://127.0.0.1:3306/order_db@t_order:1001 （xid=2）
+    // 申请锁的关键方法
+    public boolean tryLock(String xid, String lockKey) {
+        // putIfAbsent 是关键！
+        // 如果 lockKey 不存在，放入 (lockKey, xid) 并返回 null
+        // 如果 lockKey 已存在，返回当前值（不放入）
+        
+        String existingValue = lockMap.putIfAbsent(lockKey, xid);
+        
+        // 判断逻辑：
+        if (existingValue == null) {
+            // 情况1：获取锁成功！
+            // lockKey 之前不存在，现在放入了你的 xid
+            return true;
+            
+        } else if (existingValue.equals(xid)) {
+            // 情况2：重入锁成功！
+            // lockKey 已存在，但本来就是你的 xid（幂等）
+            return true;
+            
+        } else {
+            // 情况3：获取锁失败！
+            // lockKey 已存在，且是别人的 xid
+            return false;
+        }
+    }
+}

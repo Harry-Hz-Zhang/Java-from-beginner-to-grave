@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>这是一个受Spring Security保护的资源</title>
+</head>
+<body>
+<h1>你好，Spring Security！</h1>
+<!-- 注意:Spring Security中自动为我们提供了 /logout 请求的默认处理流程-->
+<a th:href="@{/logout}">退出系统</a>
+</body>
+</html>

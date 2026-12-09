@@ -716,3 +716,1111 @@ JVM                   Step 2: run the initializer blocks and the constructor bod
 4. **`this.name`、`name`、`super.name`**。在 `User` 的实例方法里，`this.name` 和直接写 `name` 访问的都是 `User` 自己的 `name`（`"jack"`），`super.name` 访问的是父类部分的 `name`（`null`）。直接写 `name` 时，先找局部变量和参数，找不到再找当前类的字段，子类自己的 `name` 会隐藏父类的同名字段。注意在构造方法 `User(String name, int age)` 里，直接写 `name` 指的是参数 `name`，所以给字段赋值必须写 `this.name`。
 5. **没有 `super.super` 这种语法**。`super.xxx` 按直接父类的类型查找成员（包括直接父类从更上层继承来的），但不能写 `super.super.xxx` 跨级访问，`super.super.name` 编译不通过。图中 `super` 框里嵌套的框表示概念上还有更上层的父类部分（这里是 Object），代码里却没有对应的 `super.super` 写法。如果确实需要访问被隐藏的祖父类字段，可以把 `this` 强转成祖父类型，例如假设祖父类叫 `GrandParent`，就写 `((GrandParent) this).name`（字段不参与多态，按声明类型查找；前提是该字段对当前类可访问，不是 `private`）。实际开发中应尽量避免父子类声明同名字段。
 6. **图中的简化**。`name` 里实际存的是指向字符串常量池中 `"jack"` 对象的引用，图中直接写成 `"jack"`，详见前面「字符串常量池」一节。
+
+
+```python
+shallow = r"""JVM
++==========================================================================================================================================+
+|                                                                                                                                          |
+|  VM Stack                              Heap                                                                  Method Area                 |
+|  +-------------------------------+     +------------------------------------------------------------------+  +------------------------+  |
+|  |                               |     |                                                                  |  |                        |  |
+|  |                               |     |      +------------------------+                                  |  | 1. Class metadata      |  |
+|  |                               |   +-+------+-> TotalPrice (0x1111)  |                                  |  | 2. Method bytecode     |  |
+|  |                               |   | |      |   number = 10000       |                                  |  | 3. Run-time constant   |  |
+|  |                               |   | |      +--------+---------------+                                  |  |    pool                |  |
+|  |                               |   | |               ^              ^                                   |  | ...                    |  |
+|  |                               |   | |               |              |                                   |  |                        |  |
+|  |                               |   | |               |              +-------------------------+         |  |                        |  |
+|  |                               |   | |               |                                        |         |  |                        |  |
+|  | +---------------------------+ |   | |      +--------+---------------+    +-------------------+-----+   |  |                        |  |
+|  | | main() Frame              | |   | |  +---+-> Order (0x2222)       |    | Order (0x3333)    |     |   |  |                        |  |
+|  | |                           | |   | |  |   |   totalPrice = 0x1111 -+-+  | totalPrice = 0x1111     |   |  |                        |  |
+|  | |    +--------------------+ | |   | |  |   +------------------------+ |  +-------------------+-----+   |  |                        |  |
+|  | |    |                    | | |   | |  |                              |                      ^         |  |                        |  |
+|  | |    +--------------------+ | |   | |  |                              |                      |         |  |                        |  |
+|  | | 3  | newOrder   = 0x3333+-+-+-|-+-+-|------------------------------|----------------------+         |  |                        |  |
+|  | |    +--------------------+ | | | | |  |                              |                                |  |                        |  |
+|  | | 2  | order      = 0x2222+-+-+-|-+-+--+                              |                                |  |                        |  |
+|  | |    +--------------------+ | | | | |                                 |                                |  |                        |  |
+|  | | 1  | totalPrice = 0x1111+-+-+-+---+                                 |                                |  |                        |  |
+|  | |    +--------------------+ | |                                       |                                |  |                        |  |
+|  | | 0  | args               | | |                                                                        |  |                        |  |
+|  | |    +--------------------+ | |                                                                        |  |                        |  |
+|  | |                           | |                                                                        |  |                        |  |
+|  | |   Local Variable Table    | |                                                                        |  |                        |  |
+|  | +---------------------------+ |                                                                        |  |                        |  |
+|  |                               |                                                                        |  |                        |  |
+|  +-------------------------------+     +------------------------------------------------------------------+  +------------------------+  |
+|                                                                                                                                          |
++==========================================================================================================================================+"""
+
+for i, line in enumerate(shallow.splitlines()):
+    print(f"{i:02d} ({len(line):3d}): {line}")
+
+
+```
+
+```text
+00 (  3): JVM
+01 (140): +==========================================================================================================================================+
+02 (140): |                                                                                                                                          |
+03 (140): |  VM Stack                              Heap                                                                  Method Area                 |
+04 (140): |  +-------------------------------+     +------------------------------------------------------------------+  +------------------------+  |
+05 (140): |  |                               |     |                                                                  |  |                        |  |
+06 (140): |  |                               |     |      +------------------------+                                  |  | 1. Class metadata      |  |
+07 (140): |  |                               |   +-+------+-> TotalPrice (0x1111)  |                                  |  | 2. Method bytecode     |  |
+08 (140): |  |                               |   | |      |   number = 10000       |                                  |  | 3. Run-time constant   |  |
+09 (140): |  |                               |   | |      +--------+---------------+                                  |  |    pool                |  |
+10 (140): |  |                               |   | |               ^              ^                                   |  | ...                    |  |
+11 (140): |  |                               |   | |               |              |                                   |  |                        |  |
+12 (140): |  |                               |   | |               |              +-------------------------+         |  |                        |  |
+13 (140): |  |                               |   | |               |                                        |         |  |                        |  |
+14 (140): |  | +---------------------------+ |   | |      +--------+---------------+    +-------------------+-----+   |  |                        |  |
+15 (140): |  | | main() Frame              | |   | |  +---+-> Order (0x2222)       |    | Order (0x3333)    |     |   |  |                        |  |
+16 (140): |  | |                           | |   | |  |   |   totalPrice = 0x1111 -+-+  | totalPrice = 0x1111     |   |  |                        |  |
+17 (140): |  | |    +--------------------+ | |   | |  |   +------------------------+ |  +-------------------+-----+   |  |                        |  |
+18 (140): |  | |    |                    | | |   | |  |                              |                      ^         |  |                        |  |
+19 (140): |  | |    +--------------------+ | |   | |  |                              |                      |         |  |                        |  |
+20 (139): |  | | 3  | newOrder   = 0x3333+-+-+-|-+-+-|------------------------------|----------------------+         |  |                        |  |
+21 (140): |  | |    +--------------------+ | | | | |  |                              |                                |  |                        |  |
+22 (140): |  | | 2  | order      = 0x2222+-+-+-|-+-+--+                              |                                |  |                        |  |
+23 (140): |  | |    +--------------------+ | | | | |                                 |                                |  |                        |  |
+24 (140): |  | | 1  | totalPrice = 0x1111+-+-+-+---+                                 |                                |  |                        |  |
+25 (140): |  | |    +--------------------+ | |                                       |                                |  |                        |  |
+26 (140): |  | | 0  | args               | | |                                                                        |  |                        |  |
+27 (140): |  | |    +--------------------+ | |                                                                        |  |                        |  |
+28 (140): |  | |                           | |                                                                        |  |                        |  |
+29 (140): |  | |   Local Variable Table    | |                                                                        |  |                        |  |
+30 (140): |  | +---------------------------+ |                                                                        |  |                        |  |
+31 (140): |  |                               |                                                                        |  |                        |  |
+32 (140): |  +-------------------------------+     +------------------------------------------------------------------+  +------------------------+  |
+33 (140): |                                                                                                                                          |
+34 (140): +==========================================================================================================================================+
+
+
+```
+
+```python
+def make_grid(w, h):
+    return [[' ' for _ in range(w)] for _ in range(h)]
+
+def put_text(g, x, y, s):
+    for i, ch in enumerate(s):
+        g[y][x + i] = ch
+
+def draw_box(g, x, y, w, h, border='-'):
+    # corners +, top/bottom border, sides |
+    g[y][x] = '+'
+    g[y][x + w - 1] = '+'
+    g[y + h - 1][x] = '+'
+    g[y + h - 1][x + w - 1] = '+'
+    for ix in range(x + 1, x + w - 1):
+        g[y][ix] = border
+        g[y + h - 1][ix] = border
+    for iy in range(y + 1, y + h - 1):
+        g[iy][x] = '|'
+        g[iy][x + w - 1] = '|'
+
+def draw_hline(g, x1, x2, y, cross_bars=True):
+    step = 1 if x2 >= x1 else -1
+    for x in range(x1, x2 + step, step):
+        cur = g[y][x]
+        if cur == '|':
+            # if crossing a box border vs wire, caller decides; default: keep | for wire, + for box
+            g[y][x] = '+' if not cross_bars else '|'
+        elif cur == ' ':
+            g[y][x] = '-'
+
+def draw_vline(g, x, y1, y2):
+    step = 1 if y2 >= y1 else -1
+    for y in range(y1, y2 + step, step):
+        if g[y][x] == ' ':
+            g[y][x] = '|'
+
+def render(g):
+    return '\n'.join(''.join(row) for row in g)
+
+def build_diagram(mode='shallow'):
+    W, H = 148, 33
+    g = make_grid(W, H)
+
+    # Outer title & JVM box
+    put_text(g, 0, 0, "JVM")
+    draw_box(g, 0, 1, W, H - 1, border='=')
+
+    # Panel titles
+    put_text(g, 3, 3, "VM Stack")
+    put_text(g, 46, 3, "Heap")
+    put_text(g, 117, 3, "Method Area")
+
+    # Three main panels
+    # VM Stack: x=3..35 (w=33), y=4..30 (h=27)
+    draw_box(g, 3, 4, 33, 27)
+    # Heap: x=46..113 (w=68), y=4..30 (h=27)
+    draw_box(g, 46, 4, 68, 27)
+    # Method Area: x=117..144 (w=28), y=4..30 (h=27)
+    draw_box(g, 117, 4, 28, 27)
+
+    # Method Area contents
+    put_text(g, 119, 6, "1. Class metadata")
+    put_text(g, 119, 7, "2. Method bytecode")
+    put_text(g, 119, 8, "3. Run-time constant pool")
+    put_text(g, 119, 9, "...")
+
+    # main() Frame inside VM Stack: x=5..33 (w=29), y=12..29 (h=18)
+    draw_box(g, 5, 12, 29, 18)
+    put_text(g, 7, 13, "main() Frame")
+
+    # Local Variable Table inside main() Frame: x=10..31 (w=22)
+    # Rows:
+    # y=15: top border
+    # y=16: blank slot
+    # y=17: sep
+    # y=18: 3 | newOrder   = 0x3333
+    # y=19: sep
+    # y=20: 2 | order      = 0x2222
+    # y=21: sep
+    # y=22: 1 | totalPrice = 0x1111
+    # y=23: sep
+    # y=24: 0 | args
+    # y=25: bottom border
+    lvt_x, lvt_w = 10, 22
+    for row_y in [15, 17, 19, 21, 23, 25]:
+        g[row_y][lvt_x] = '+'
+        g[row_y][lvt_x + lvt_w - 1] = '+'
+        for ix in range(lvt_x + 1, lvt_x + lvt_w - 1):
+            g[row_y][ix] = '-'
+    for row_y in [16, 18, 20, 22, 24]:
+        g[row_y][lvt_x] = '|'
+        g[row_y][lvt_x + lvt_w - 1] = '|'
+
+    put_text(g, 7, 18, "3")
+    put_text(g, 12, 18, "newOrder   = 0x3333")
+    put_text(g, 7, 20, "2")
+    put_text(g, 12, 20, "order      = 0x2222")
+    put_text(g, 7, 22, "1")
+    put_text(g, 12, 22, "totalPrice = 0x1111")
+    put_text(g, 7, 24, "0")
+    put_text(g, 12, 24, "args")
+    put_text(g, 9, 27, "Local Variable Table")
+
+    # Heap objects
+    # Top-left: TotalPrice (0x1111) at x=51..77 (w=27), y=6..9 (h=4)
+    draw_box(g, 51, 6, 27, 4)
+    put_text(g, 53, 7, "TotalPrice (0x1111)")
+    put_text(g, 53, 8, "number = 10000")
+
+    if mode == 'deep':
+        # Top-right: TotalPrice (0x6666) at x=83..109 (w=27), y=6..9 (h=4)
+        draw_box(g, 83, 6, 27, 4)
+        put_text(g, 85, 7, "TotalPrice (0x6666)")
+        put_text(g, 85, 8, "number = 10000")
+
+    # Lower-left: Order (0x2222) at x=51..77 (w=27), y=14..17 (h=4)
+    draw_box(g, 51, 14, 27, 4)
+    put_text(g, 53, 15, "Order (0x2222)")
+    put_text(g, 53, 16, "totalPrice = 0x1111")
+
+    # Lower-right: Order (0x3333) at x=83..109 (w=27), y=14..17 (h=4)
+    draw_box(g, 83, 14, 27, 4)
+    put_text(g, 85, 15, "Order (0x3333)")
+    if mode == 'shallow':
+        put_text(g, 85, 16, "totalPrice = 0x1111")
+    else:
+        put_text(g, 85, 16, "totalPrice = 0x6666")
+
+    # Internal Heap arrows: Order -> TotalPrice
+    # Order (0x2222): exit right from y=16 at x=77 (border) -> x=79, go up to y=12, left to x=67, up to y=10 (^)
+    g[16][73] = '-'
+    g[16][74] = '-'
+    g[16][75] = '-'
+    g[16][76] = '-'
+    g[16][77] = '+'  # box right border
+    g[16][78] = '-'
+    g[16][79] = '+'
+    for iy in range(13, 16):
+        g[iy][79] = '|'
+    g[12][79] = '+'
+    for ix in range(68, 79):
+        g[12][ix] = '-'
+    g[12][67] = '+'
+    g[11][67] = '|'
+    g[10][67] = '^'
+
+    if mode == 'shallow':
+        # Order (0x3333): exit right from y=16 at x=109 -> x=111, go up to y=11, left to x=72, up to y=10 (^)
+        g[16][105] = '-'
+        g[16][106] = '-'
+        g[16][107] = '-'
+        g[16][108] = '-'
+        g[16][109] = '+'
+        g[16][110] = '-'
+        g[16][111] = '+'
+        for iy in range(12, 16):
+            g[iy][111] = '|'
+        g[11][111] = '+'
+        for ix in range(73, 111):
+            g[11][ix] = '-'
+        g[11][72] = '+'
+        g[10][72] = '^'
+    else:
+        # Order (0x3333) -> TotalPrice (0x6666): exit right from y=16 at x=109 -> x=111, up to y=12, left to x=99, up to y=10 (^)
+        g[16][105] = '-'
+        g[16][106] = '-'
+        g[16][107] = '-'
+        g[16][108] = '-'
+        g[16][109] = '+'
+        g[16][110] = '-'
+        g[16][111] = '+'
+        for iy in range(13, 16):
+            g[iy][111] = '|'
+        g[12][111] = '+'
+        for ix in range(100, 111):
+            g[12][ix] = '-'
+        g[12][99] = '+'
+        g[11][99] = '|'
+        g[10][99] = '^'
+
+    # Stack -> Heap arrows
+    # Borders to cross:
+    # LVT right border: x=31
+    # main() Frame right border: x=33
+    # VM Stack right border: x=35
+    # Corridor: x=36..45
+    #   Lane 1 (totalPrice): x=39
+    #   Lane 2 (order):      x=42
+    # Heap left border: x=46
+
+    # 1) totalPrice = 0x1111 (y=22) -> Lane 1 (x=39) -> up to y=7 -> right to TotalPrice (0x1111) at x=51
+    for ix in range(31, 39):
+        g[22][ix] = '+' if ix in (31, 33, 35) else '-'
+    g[22][39] = '+'
+    for iy in range(8, 22):
+        g[iy][39] = '|'
+    g[7][39] = '+'
+    for ix in range(40, 50):
+        g[7][ix] = '+' if ix == 46 else '-'
+    g[7][50] = '>'
+
+    # 2) order = 0x2222 (y=20) -> cross Lane 1 (x=39, keep '|') -> Lane 2 (x=42) -> up to y=15 -> right to Order (0x2222) at x=51
+    for ix in range(31, 42):
+        if ix in (31, 33, 35):
+            g[20][ix] = '+'
+        elif ix == 39:
+            g[20][ix] = '|'  # jump over Lane 1
+        else:
+            g[20][ix] = '-'
+    g[20][42] = '+'
+    for iy in range(16, 20):
+        g[iy][42] = '|'
+    g[15][42] = '+'
+    for ix in range(43, 50):
+        g[15][ix] = '+' if ix == 46 else '-'
+    g[15][50] = '>'
+
+    # 3) newOrder = 0x3333 (y=18) -> Wait! y=18 is RIGHT BELOW Order (0x2222) which ends at y=17!
+    # Let's check: Order (0x2222) bottom border is at y=17. So y=19 is 1 blank line below it!
+    # Better: put newOrder at y=19? No, LVT rows are y=18,20,22,24. If Order (0x2222) is at y=13..16 (h=4), wait:
+    # Let's see how y=18 looks first! If y=18 is right under y=17, let's jog down to y=19 in Heap, OR shift Order up by 1 row?
+    # Wait: if we shift Order boxes UP? No, y=14..17 has y=18 directly beneath y=17. If newOrder goes right at y=18, then at x=96 turns UP into Order (0x3333) bottom (y=17), wait: '^' needs a row between the bottom border (y=17) and the horizontal line! So horizontal line MUST be at y=19!
+    # Therefore, if we shift LVT down by 1 row (y=19, 21, 23, 25), then newOrder is at y=19, which has a clean '^' at y=18 pointing right into Order (0x3333) at y=17!
+    # Let's test this adjustment right now!
+    return g
+
+print("Testing concept...")
+
+
+```
+
+```text
+Testing concept...
+
+
+```
+
+```python
+def make_grid(w, h):
+    return [[' ' for _ in range(w)] for _ in range(h)]
+
+def put_text(g, x, y, s):
+    for i, ch in enumerate(s):
+        g[y][x + i] = ch
+
+def draw_box(g, x, y, w, h, border='-'):
+    g[y][x] = '+'
+    g[y][x + w - 1] = '+'
+    g[y + h - 1][x] = '+'
+    g[y + h - 1][x + w - 1] = '+'
+    for ix in range(x + 1, x + w - 1):
+        g[y][ix] = border
+        g[y + h - 1][ix] = border
+    for iy in range(y + 1, y + h - 1):
+        g[iy][x] = '|'
+        g[iy][x + w - 1] = '|'
+
+def build_diagram(mode='shallow'):
+    W, H = 150, 34
+    g = make_grid(W, H)
+
+    # Outer title & JVM box
+    put_text(g, 0, 0, "JVM")
+    draw_box(g, 0, 1, W, H - 1, border='=')
+
+    # Panel titles
+    put_text(g, 3, 3, "VM Stack")
+    put_text(g, 46, 3, "Heap")
+    put_text(g, 118, 3, "Method Area")
+
+    # Three main panels
+    # VM Stack: x=3..35 (w=33), y=4..31 (h=28)
+    draw_box(g, 3, 4, 33, 28)
+    # Heap: x=46..114 (w=69), y=4..31 (h=28)
+    draw_box(g, 46, 4, 69, 28)
+    # Method Area: x=118..146 (w=29), y=4..31 (h=28)
+    draw_box(g, 118, 4, 29, 28)
+
+    # Method Area contents
+    put_text(g, 120, 6, "1. Class metadata")
+    put_text(g, 120, 7, "2. Method bytecode")
+    put_text(g, 120, 8, "3. Run-time constant pool")
+    put_text(g, 120, 9, "...")
+
+    # main() Frame inside VM Stack: x=5..33 (w=29), y=13..30 (h=18)
+    draw_box(g, 5, 13, 29, 18)
+    put_text(g, 7, 14, "main() Frame")
+
+    # Local Variable Table inside main() Frame: x=10..31 (w=22)
+    # y=16: top border
+    # y=17: blank slot
+    # y=18: sep
+    # y=19: 3 | newOrder   = 0x3333
+    # y=20: sep
+    # y=21: 2 | order      = 0x2222
+    # y=22: sep
+    # y=23: 1 | totalPrice = 0x1111
+    # y=24: sep
+    # y=25: 0 | args
+    # y=26: bottom border
+    lvt_x, lvt_w = 10, 22
+    for row_y in [16, 18, 20, 22, 24, 26]:
+        g[row_y][lvt_x] = '+'
+        g[row_y][lvt_x + lvt_w - 1] = '+'
+        for ix in range(lvt_x + 1, lvt_x + lvt_w - 1):
+            g[row_y][ix] = '-'
+    for row_y in [17, 19, 21, 23, 25]:
+        g[row_y][lvt_x] = '|'
+        g[row_y][lvt_x + lvt_w - 1] = '|'
+
+    put_text(g, 7, 19, "3")
+    put_text(g, 12, 19, "newOrder   = 0x3333")
+    put_text(g, 7, 21, "2")
+    put_text(g, 12, 21, "order      = 0x2222")
+    put_text(g, 7, 23, "1")
+    put_text(g, 12, 23, "totalPrice = 0x1111")
+    put_text(g, 7, 25, "0")
+    put_text(g, 12, 25, "args")
+    put_text(g, 9, 28, "Local Variable Table")
+
+    # Heap objects
+    # Top-left: TotalPrice (0x1111) at x=51..77 (w=27), y=6..9 (h=4)
+    draw_box(g, 51, 6, 27, 4)
+    put_text(g, 53, 7, "TotalPrice (0x1111)")
+    put_text(g, 53, 8, "number = 10000")
+
+    if mode == 'deep':
+        # Top-right: TotalPrice (0x6666) at x=83..109 (w=27), y=6..9 (h=4)
+        draw_box(g, 83, 6, 27, 4)
+        put_text(g, 85, 7, "TotalPrice (0x6666)")
+        put_text(g, 85, 8, "number = 10000")
+
+    # Lower-left: Order (0x2222) at x=51..77 (w=27), y=14..17 (h=4)
+    draw_box(g, 51, 14, 27, 4)
+    put_text(g, 53, 15, "Order (0x2222)")
+    put_text(g, 53, 16, "totalPrice = 0x1111")
+
+    # Lower-right: Order (0x3333) at x=83..109 (w=27), y=14..17 (h=4)
+    draw_box(g, 83, 14, 27, 4)
+    put_text(g, 85, 15, "Order (0x3333)")
+    if mode == 'shallow':
+        put_text(g, 85, 16, "totalPrice = 0x1111")
+    else:
+        put_text(g, 85, 16, "totalPrice = 0x6666")
+
+    # Internal Heap arrows: Order -> TotalPrice
+    # Order (0x2222): exit right from y=16 (text ends at x=71), dash from 73..76, '+' at 77, '-' at 78..79, '+' at 80
+    for ix in range(73, 80):
+        g[16][ix] = '+' if ix == 77 else '-'
+    g[16][80] = '+'
+    for iy in range(13, 16):
+        g[iy][80] = '|'
+    g[12][80] = '+'
+    for ix in range(66, 80):
+        g[12][ix] = '-'
+    g[12][65] = '+'
+    g[11][65] = '|'
+    g[10][65] = '^'
+
+    if mode == 'shallow':
+        # Order (0x3333): exit right from y=16 (text ends at x=103), dash from 105..111, '+' at 109 (box border), corner '+' at 112
+        for ix in range(105, 112):
+            g[16][ix] = '+' if ix == 109 else '-'
+        g[16][112] = '+'
+        for iy in range(12, 16):
+            g[iy][112] = '|'
+        g[11][112] = '+'
+        for ix in range(73, 112):
+            g[11][ix] = '-'
+        g[11][72] = '+'
+        g[10][72] = '^'
+    else:
+        # Order (0x3333) -> TotalPrice (0x6666)
+        for ix in range(105, 112):
+            g[16][ix] = '+' if ix == 109 else '-'
+        g[16][112] = '+'
+        for iy in range(13, 16):
+            g[iy][112] = '|'
+        g[12][112] = '+'
+        for ix in range(98, 112):
+            g[12][ix] = '-'
+        g[12][97] = '+'
+        g[11][97] = '|'
+        g[10][97] = '^'
+
+    # Stack -> Heap arrows
+    # LVT right border: x=31
+    # main() Frame right border: x=33
+    # VM Stack right border: x=35
+    # Corridor: x=36..45
+    #   Lane 1 (totalPrice): x=39
+    #   Lane 2 (order):      x=42
+    # Heap left border: x=46
+
+    # 1) totalPrice = 0x1111 (y=23) -> Lane 1 (x=39) -> up to y=7 -> right to TotalPrice (0x1111) at x=51
+    for ix in range(31, 39):
+        g[23][ix] = '+' if ix in (31, 33, 35) else '-'
+    g[23][39] = '+'
+    for iy in range(8, 23):
+        g[iy][39] = '|'
+    g[7][39] = '+'
+    for ix in range(40, 50):
+        g[7][ix] = '+' if ix == 46 else '-'
+    g[7][50] = '>'
+
+    # 2) order = 0x2222 (y=21) -> cross Lane 1 (x=39, keep '|') -> Lane 2 (x=42) -> up to y=15 -> right to Order (0x2222) at x=51
+    for ix in range(31, 42):
+        if ix in (31, 33, 35):
+            g[21][ix] = '+'
+        elif ix == 39:
+            g[21][ix] = '|'
+        else:
+            g[21][ix] = '-'
+    g[21][42] = '+'
+    for iy in range(16, 21):
+        g[iy][42] = '|'
+    g[15][42] = '+'
+    for ix in range(43, 50):
+        g[15][ix] = '+' if ix == 46 else '-'
+    g[15][50] = '>'
+
+    # 3) newOrder = 0x3333 (y=19) -> cross Lane 1 (39) and Lane 2 (42) -> enter Heap (46) -> right to x=96 -> up to Order (0x3333) bottom (y=17) via '^' at y=18
+    for ix in range(31, 96):
+        if ix in (31, 33, 35, 46):
+            g[19][ix] = '+'
+        elif ix in (39, 42):
+            g[19][ix] = '|'
+        else:
+            g[19][ix] = '-'
+    g[19][96] = '+'
+    g[18][96] = '^'
+
+    return '\n'.join(''.join(row) for row in g)
+
+d1 = build_diagram('shallow')
+d2 = build_diagram('deep')
+print("=== SHALLOW CLONE ===")
+print(d1)
+print("\n=== DEEP CLONE ===")
+print(d2)
+# Verify every line has same length (except line 0 "JVM")
+for name, d in [('shallow', d1), ('deep', d2)]:
+    lines = d.splitlines()
+    lens = set(len(l) for l in lines[1:])
+    print(f"{name}: line0={len(lines[0])}, other line lengths={lens}")
+
+
+```
+
+```text
+=== SHALLOW CLONE ===
+JVM                                                                                                                                                   
++====================================================================================================================================================+
+|                                                                                                                                                    |
+|  VM Stack                                   Heap                                                                    Method Area                    |
+|  +-------------------------------+          +-------------------------------------------------------------------+   +---------------------------+  |
+|  |                               |          |                                                                   |   |                           |  |
+|  |                               |          |    +-------------------------+                                    |   | 1. Class metadata         |  |
+|  |                               |   +------+--->| TotalPrice (0x1111)     |                                    |   | 2. Method bytecode        |  |
+|  |                               |   |      |    | number = 10000          |                                    |   | 3. Run-time constant pool |  |
+|  |                               |   |      |    +-------------------------+                                    |   | ...                       |  |
+|  |                               |   |      |                  ^      ^                                         |   |                           |  |
+|  |                               |   |      |                  |      +---------------------------------------+ |   |                           |  |
+|  |                               |   |      |                  +--------------+                               | |   |                           |  |
+|  | +---------------------------+ |   |      |                                 |                               | |   |                           |  |
+|  | | main() Frame              | |   |      |    +-------------------------+  |  +-------------------------+  | |   |                           |  |
+|  | |                           | |   |  +---+--->| Order (0x2222)          |  |  | Order (0x3333)          |  | |   |                           |  |
+|  | |    +--------------------+ | |   |  |   |    | totalPrice = 0x1111 ----+--+  | totalPrice = 0x1111 ----+--+ |   |                           |  |
+|  | |    |                    | | |   |  |   |    +-------------------------+     +-------------------------+    |   |                           |  |
+|  | |    +--------------------+ | |   |  |   |                                                 ^                 |   |                           |  |
+|  | | 3  | newOrder   = 0x3333+-+-+---|--|---+-------------------------------------------------+                 |   |                           |  |
+|  | |    +--------------------+ | |   |  |   |                                                                   |   |                           |  |
+|  | | 2  | order      = 0x2222+-+-+---|--+   |                                                                   |   |                           |  |
+|  | |    +--------------------+ | |   |      |                                                                   |   |                           |  |
+|  | | 1  | totalPrice = 0x1111+-+-+---+      |                                                                   |   |                           |  |
+|  | |    +--------------------+ | |          |                                                                   |   |                           |  |
+|  | | 0  | args               | | |          |                                                                   |   |                           |  |
+|  | |    +--------------------+ | |          |                                                                   |   |                           |  |
+|  | |                           | |          |                                                                   |   |                           |  |
+|  | |   Local Variable Table    | |          |                                                                   |   |                           |  |
+|  | |                           | |          |                                                                   |   |                           |  |
+|  | +---------------------------+ |          |                                                                   |   |                           |  |
+|  +-------------------------------+          +-------------------------------------------------------------------+   +---------------------------+  |
+|                                                                                                                                                    |
++====================================================================================================================================================+
+
+=== DEEP CLONE ===
+JVM                                                                                                                                                   
++====================================================================================================================================================+
+|                                                                                                                                                    |
+|  VM Stack                                   Heap                                                                    Method Area                    |
+|  +-------------------------------+          +-------------------------------------------------------------------+   +---------------------------+  |
+|  |                               |          |                                                                   |   |                           |  |
+|  |                               |          |    +-------------------------+     +-------------------------+    |   | 1. Class metadata         |  |
+|  |                               |   +------+--->| TotalPrice (0x1111)     |     | TotalPrice (0x6666)     |    |   | 2. Method bytecode        |  |
+|  |                               |   |      |    | number = 10000          |     | number = 10000          |    |   | 3. Run-time constant pool |  |
+|  |                               |   |      |    +-------------------------+     +-------------------------+    |   | ...                       |  |
+|  |                               |   |      |                  ^                               ^                |   |                           |  |
+|  |                               |   |      |                  |                               |                |   |                           |  |
+|  |                               |   |      |                  +--------------+                +--------------+ |   |                           |  |
+|  | +---------------------------+ |   |      |                                 |                               | |   |                           |  |
+|  | | main() Frame              | |   |      |    +-------------------------+  |  +-------------------------+  | |   |                           |  |
+|  | |                           | |   |  +---+--->| Order (0x2222)          |  |  | Order (0x3333)          |  | |   |                           |  |
+|  | |    +--------------------+ | |   |  |   |    | totalPrice = 0x1111 ----+--+  | totalPrice = 0x6666 ----+--+ |   |                           |  |
+|  | |    |                    | | |   |  |   |    +-------------------------+     +-------------------------+    |   |                           |  |
+|  | |    +--------------------+ | |   |  |   |                                                 ^                 |   |                           |  |
+|  | | 3  | newOrder   = 0x3333+-+-+---|--|---+-------------------------------------------------+                 |   |                           |  |
+|  | |    +--------------------+ | |   |  |   |                                                                   |   |                           |  |
+|  | | 2  | order      = 0x2222+-+-+---|--+   |                                                                   |   |                           |  |
+|  | |    +--------------------+ | |   |      |                                                                   |   |                           |  |
+|  | | 1  | totalPrice = 0x1111+-+-+---+      |                                                                   |   |                           |  |
+|  | |    +--------------------+ | |          |                                                                   |   |                           |  |
+|  | | 0  | args               | | |          |                                                                   |   |                           |  |
+|  | |    +--------------------+ | |          |                                                                   |   |                           |  |
+|  | |                           | |          |                                                                   |   |                           |  |
+|  | |   Local Variable Table    | |          |                                                                   |   |                           |  |
+|  | |                           | |          |                                                                   |   |                           |  |
+|  | +---------------------------+ |          |                                                                   |   |                           |  |
+|  +-------------------------------+          +-------------------------------------------------------------------+   +---------------------------+  |
+|                                                                                                                                                    |
++====================================================================================================================================================+
+shallow: line0=150, other line lengths={150}
+deep: line0=150, other line lengths={150}
+
+
+```
+
+```python
+def make_grid(w, h):
+    return [[' ' for _ in range(w)] for _ in range(h)]
+
+def put_text(g, x, y, s):
+    for i, ch in enumerate(s):
+        g[y][x + i] = ch
+
+def draw_box(g, x, y, w, h, border='-'):
+    g[y][x] = '+'
+    g[y][x + w - 1] = '+'
+    g[y + h - 1][x] = '+'
+    g[y + h - 1][x + w - 1] = '+'
+    for ix in range(x + 1, x + w - 1):
+        g[y][ix] = border
+        g[y + h - 1][ix] = border
+    for iy in range(y + 1, y + h - 1):
+        g[iy][x] = '|'
+        g[iy][x + w - 1] = '|'
+
+def build_diagram(mode='shallow'):
+    W, H = 152, 34
+    g = make_grid(W, H)
+
+    # Outer title & JVM box
+    put_text(g, 0, 0, "JVM")
+    draw_box(g, 0, 1, W, H - 1, border='=')
+
+    # Panel titles
+    put_text(g, 3, 3, "VM Stack")
+    put_text(g, 48, 3, "Heap")
+    put_text(g, 120, 3, "Method Area")
+
+    # Three main panels
+    # VM Stack: x=3..37 (w=35), y=4..31 (h=28)
+    draw_box(g, 3, 4, 35, 28)
+    # Heap: x=48..116 (w=69), y=4..31 (h=28)
+    draw_box(g, 48, 4, 69, 28)
+    # Method Area: x=120..148 (w=29), y=4..31 (h=28)
+    draw_box(g, 120, 4, 29, 28)
+
+    # Method Area contents
+    put_text(g, 122, 6, "1. Class metadata")
+    put_text(g, 122, 7, "2. Method bytecode")
+    put_text(g, 122, 8, "3. Run-time constant pool")
+    put_text(g, 122, 9, "...")
+
+    # main() Frame inside VM Stack: x=5..35 (w=31), y=13..30 (h=18)
+    draw_box(g, 5, 13, 31, 18)
+    put_text(g, 7, 14, "main() Frame")
+
+    # Local Variable Table inside main() Frame: x=9..33 (w=25)
+    lvt_x, lvt_w = 9, 25
+    for row_y in [16, 18, 20, 22, 24, 26]:
+        g[row_y][lvt_x] = '+'
+        g[row_y][lvt_x + lvt_w - 1] = '+'
+        for ix in range(lvt_x + 1, lvt_x + lvt_w - 1):
+            g[row_y][ix] = '-'
+    for row_y in [17, 19, 21, 23, 25]:
+        g[row_y][lvt_x] = '|'
+        g[row_y][lvt_x + lvt_w - 1] = '|'
+
+    put_text(g, 7, 19, "3")
+    put_text(g, 11, 19, "newOrder   = 0x3333 --")
+    put_text(g, 7, 21, "2")
+    put_text(g, 11, 21, "order      = 0x2222 --")
+    put_text(g, 7, 23, "1")
+    put_text(g, 11, 23, "totalPrice = 0x1111 --")
+    put_text(g, 7, 25, "0")
+    put_text(g, 11, 25, "args")
+    put_text(g, 10, 28, "Local Variable Table")
+
+    # Heap objects (shifted +2 in x relative to previous prototype)
+    # Top-left: TotalPrice (0x1111) at x=53..79 (w=27), y=6..9 (h=4)
+    draw_box(g, 53, 6, 27, 4)
+    put_text(g, 55, 7, "TotalPrice (0x1111)")
+    put_text(g, 55, 8, "number = 10000")
+
+    if mode == 'deep':
+        # Top-right: TotalPrice (0x6666) at x=85..111 (w=27), y=6..9 (h=4)
+        draw_box(g, 85, 6, 27, 4)
+        put_text(g, 87, 7, "TotalPrice (0x6666)")
+        put_text(g, 87, 8, "number = 10000")
+
+    # Lower-left: Order (0x2222) at x=53..79 (w=27), y=14..17 (h=4)
+    draw_box(g, 53, 14, 27, 4)
+    put_text(g, 55, 15, "Order (0x2222)")
+    put_text(g, 55, 16, "totalPrice = 0x1111")
+
+    # Lower-right: Order (0x3333) at x=85..111 (w=27), y=14..17 (h=4)
+    draw_box(g, 85, 14, 27, 4)
+    put_text(g, 87, 15, "Order (0x3333)")
+    if mode == 'shallow':
+        put_text(g, 87, 16, "totalPrice = 0x1111")
+    else:
+        put_text(g, 87, 16, "totalPrice = 0x6666")
+
+    # Internal Heap arrows: Order -> TotalPrice
+    # Order (0x2222): right border at x=79, aisle lane at x=82
+    for ix in range(75, 82):
+        g[16][ix] = '+' if ix == 79 else '-'
+    g[16][82] = '+'
+    for iy in range(13, 16):
+        g[iy][82] = '|'
+    g[12][82] = '+'
+    for ix in range(68, 82):
+        g[12][ix] = '-'
+    g[12][67] = '+'
+    g[11][67] = '|'
+    g[10][67] = '^'
+
+    if mode == 'shallow':
+        # Order (0x3333): right border at x=111, right aisle at x=114
+        for ix in range(107, 114):
+            g[16][ix] = '+' if ix == 111 else '-'
+        g[16][114] = '+'
+        for iy in range(12, 16):
+            g[iy][114] = '|'
+        g[11][114] = '+'
+        for ix in range(75, 114):
+            g[11][ix] = '-'
+        g[11][74] = '+'
+        g[10][74] = '^'
+    else:
+        # Order (0x3333) -> TotalPrice (0x6666)
+        for ix in range(107, 114):
+            g[16][ix] = '+' if ix == 111 else '-'
+        g[16][114] = '+'
+        for iy in range(13, 16):
+            g[iy][114] = '|'
+        g[12][114] = '+'
+        for ix in range(100, 114):
+            g[12][ix] = '-'
+        g[12][99] = '+'
+        g[11][99] = '|'
+        g[10][99] = '^'
+
+    # Stack -> Heap arrows
+    # LVT right border: x=33
+    # main() Frame right border: x=35
+    # VM Stack right border: x=37
+    # Corridor: x=38..47
+    #   Lane 1 (totalPrice): x=41
+    #   Lane 2 (order):      x=44
+    # Heap left border: x=48
+
+    # 1) totalPrice = 0x1111 (y=23) -> Lane 1 (x=41) -> up to y=7 -> right to TotalPrice (0x1111) at x=53
+    for ix in range(33, 41):
+        g[23][ix] = '+' if ix in (33, 35, 37) else '-'
+    g[23][41] = '+'
+    for iy in range(8, 23):
+        g[iy][41] = '|'
+    g[7][41] = '+'
+    for ix in range(42, 52):
+        g[7][ix] = '+' if ix == 48 else '-'
+    g[7][52] = '>'
+
+    # 2) order = 0x2222 (y=21) -> cross Lane 1 (x=41, keep '|') -> Lane 2 (x=44) -> up to y=15 -> right to Order (0x2222) at x=53
+    for ix in range(33, 44):
+        if ix in (33, 35, 37):
+            g[21][ix] = '+'
+        elif ix == 41:
+            g[21][ix] = '|'
+        else:
+            g[21][ix] = '-'
+    g[21][44] = '+'
+    for iy in range(16, 21):
+        g[iy][44] = '|'
+    g[15][44] = '+'
+    for ix in range(45, 52):
+        g[15][ix] = '+' if ix == 48 else '-'
+    g[15][52] = '>'
+
+    # 3) newOrder = 0x3333 (y=19) -> cross Lane 1 (41) and Lane 2 (44) -> enter Heap (48) -> right to x=98 -> up to Order (0x3333) bottom (y=17) via '^' at y=18
+    for ix in range(33, 98):
+        if ix in (33, 35, 37, 48):
+            g[19][ix] = '+'
+        elif ix in (41, 44):
+            g[19][ix] = '|'
+        else:
+            g[19][ix] = '-'
+    g[19][98] = '+'
+    g[18][98] = '^'
+
+    lines = [''.join(row) for row in g]
+    lines[0] = lines[0].rstrip()
+    return '\n'.join(lines)
+
+d1 = build_diagram('shallow')
+d2 = build_diagram('deep')
+print("=== SHALLOW CLONE ===")
+print(d1)
+print("\n=== DEEP CLONE ===")
+print(d2)
+for name, d in [('shallow', d1), ('deep', d2)]:
+    lines = d.splitlines()
+    lens = set(len(l) for l in lines[1:])
+    print(f"{name}: line0={repr(lines[0])}, other line lengths={lens}")
+
+
+```
+
+```text
+=== SHALLOW CLONE ===
+JVM
++======================================================================================================================================================+
+|                                                                                                                                                      |
+|  VM Stack                                     Heap                                                                    Method Area                    |
+|  +---------------------------------+          +-------------------------------------------------------------------+   +---------------------------+  |
+|  |                                 |          |                                                                   |   |                           |  |
+|  |                                 |          |    +-------------------------+                                    |   | 1. Class metadata         |  |
+|  |                                 |   +------+--->| TotalPrice (0x1111)     |                                    |   | 2. Method bytecode        |  |
+|  |                                 |   |      |    | number = 10000          |                                    |   | 3. Run-time constant pool |  |
+|  |                                 |   |      |    +-------------------------+                                    |   | ...                       |  |
+|  |                                 |   |      |                  ^      ^                                         |   |                           |  |
+|  |                                 |   |      |                  |      +---------------------------------------+ |   |                           |  |
+|  |                                 |   |      |                  +--------------+                               | |   |                           |  |
+|  | +-----------------------------+ |   |      |                                 |                               | |   |                           |  |
+|  | | main() Frame                | |   |      |    +-------------------------+  |  +-------------------------+  | |   |                           |  |
+|  | |                             | |   |  +---+--->| Order (0x2222)          |  |  | Order (0x3333)          |  | |   |                           |  |
+|  | |   +-----------------------+ | |   |  |   |    | totalPrice = 0x1111 ----+--+  | totalPrice = 0x1111 ----+--+ |   |                           |  |
+|  | |   |                       | | |   |  |   |    +-------------------------+     +-------------------------+    |   |                           |  |
+|  | |   +-----------------------+ | |   |  |   |                                                 ^                 |   |                           |  |
+|  | | 3 | newOrder   = 0x3333 --+-+-+---|--|---+-------------------------------------------------+                 |   |                           |  |
+|  | |   +-----------------------+ | |   |  |   |                                                                   |   |                           |  |
+|  | | 2 | order      = 0x2222 --+-+-+---|--+   |                                                                   |   |                           |  |
+|  | |   +-----------------------+ | |   |      |                                                                   |   |                           |  |
+|  | | 1 | totalPrice = 0x1111 --+-+-+---+      |                                                                   |   |                           |  |
+|  | |   +-----------------------+ | |          |                                                                   |   |                           |  |
+|  | | 0 | args                  | | |          |                                                                   |   |                           |  |
+|  | |   +-----------------------+ | |          |                                                                   |   |                           |  |
+|  | |                             | |          |                                                                   |   |                           |  |
+|  | |    Local Variable Table     | |          |                                                                   |   |                           |  |
+|  | |                             | |          |                                                                   |   |                           |  |
+|  | +-----------------------------+ |          |                                                                   |   |                           |  |
+|  +---------------------------------+          +-------------------------------------------------------------------+   +---------------------------+  |
+|                                                                                                                                                      |
++======================================================================================================================================================+
+
+=== DEEP CLONE ===
+JVM
++======================================================================================================================================================+
+|                                                                                                                                                      |
+|  VM Stack                                     Heap                                                                    Method Area                    |
+|  +---------------------------------+          +-------------------------------------------------------------------+   +---------------------------+  |
+|  |                                 |          |                                                                   |   |                           |  |
+|  |                                 |          |    +-------------------------+     +-------------------------+    |   | 1. Class metadata         |  |
+|  |                                 |   +------+--->| TotalPrice (0x1111)     |     | TotalPrice (0x6666)     |    |   | 2. Method bytecode        |  |
+|  |                                 |   |      |    | number = 10000          |     | number = 10000          |    |   | 3. Run-time constant pool |  |
+|  |                                 |   |      |    +-------------------------+     +-------------------------+    |   | ...                       |  |
+|  |                                 |   |      |                  ^                               ^                |   |                           |  |
+|  |                                 |   |      |                  |                               |                |   |                           |  |
+|  |                                 |   |      |                  +--------------+                +--------------+ |   |                           |  |
+|  | +-----------------------------+ |   |      |                                 |                               | |   |                           |  |
+|  | | main() Frame                | |   |      |    +-------------------------+  |  +-------------------------+  | |   |                           |  |
+|  | |                             | |   |  +---+--->| Order (0x2222)          |  |  | Order (0x3333)          |  | |   |                           |  |
+|  | |   +-----------------------+ | |   |  |   |    | totalPrice = 0x1111 ----+--+  | totalPrice = 0x6666 ----+--+ |   |                           |  |
+|  | |   |                       | | |   |  |   |    +-------------------------+     +-------------------------+    |   |                           |  |
+|  | |   +-----------------------+ | |   |  |   |                                                 ^                 |   |                           |  |
+|  | | 3 | newOrder   = 0x3333 --+-+-+---|--|---+-------------------------------------------------+                 |   |                           |  |
+|  | |   +-----------------------+ | |   |  |   |                                                                   |   |                           |  |
+|  | | 2 | order      = 0x2222 --+-+-+---|--+   |                                                                   |   |                           |  |
+|  | |   +-----------------------+ | |   |      |                                                                   |   |                           |  |
+|  | | 1 | totalPrice = 0x1111 --+-+-+---+      |                                                                   |   |                           |  |
+|  | |   +-----------------------+ | |          |                                                                   |   |                           |  |
+|  | | 0 | args                  | | |          |                                                                   |   |                           |  |
+|  | |   +-----------------------+ | |          |                                                                   |   |                           |  |
+|  | |                             | |          |                                                                   |   |                           |  |
+|  | |    Local Variable Table     | |          |                                                                   |   |                           |  |
+|  | |                             | |          |                                                                   |   |                           |  |
+|  | +-----------------------------+ |          |                                                                   |   |                           |  |
+|  +---------------------------------+          +-------------------------------------------------------------------+   +---------------------------+  |
+|                                                                                                                                                      |
++======================================================================================================================================================+
+shallow: line0='JVM', other line lengths={152}
+deep: line0='JVM', other line lengths={152}
+
+
+```
+
+## 对象的浅克隆与深克隆
+
+在 Java 中，浅克隆（Shallow Clone）与深克隆（Deep Clone）的核心区别在于复制对象时如何处理引用类型的成员变量：浅克隆只会在堆内存中创建一个新的外层对象，并直接把原对象里引用字段保存的内存地址复制过去，因此新旧两个外层对象会共享同一个内部引用对象；深克隆除了复制外层对象之外，还会递归地在堆内存中为内部引用对象创建一份全新的副本，从而让新旧对象在数据上彻底隔离。
+
+---
+
+### 浅克隆（Shallow Clone）
+
+当某个类实现了标记接口（Marker Interface，即内部没有任何抽象方法、仅用于向虚拟机表明特性的接口）`Cloneable` 并直接调用父类 `Object` 的 `clone()` 方法时，Java 虚拟机默认执行的就是浅克隆。下面的示例代码中，`Order` 对象内部持有一个引用类型字段 `totalPrice`，它指向堆内存中的 `TotalPrice` 对象。
+
+```java
+public class ShallowCloneTest {
+    public static void main(String[] args) throws CloneNotSupportedException {
+        TotalPrice totalPrice = new TotalPrice(10000); // 1 号槽位：0x1111
+        Order order = new Order(totalPrice);           // 2 号槽位：0x2222
+        Order newOrder = (Order) order.clone();        // 3 号槽位：0x3333（浅克隆）
+    }
+}
+
+class TotalPrice {
+    int number;
+
+    public TotalPrice(int number) {
+        this.number = number;
+    }
+}
+
+class Order implements Cloneable {
+    TotalPrice totalPrice;
+
+    public Order(TotalPrice totalPrice) {
+        this.totalPrice = totalPrice;
+    }
+
+    @Override
+    protected Object clone() throws CloneNotSupportedException {
+        // 直接调用 Object.clone() 只会按字节复制当前对象的字段，属于浅克隆
+        return super.clone();
+    }
+}
+
+```
+
+下图展示了 `main` 方法依次创建 `totalPrice`、`order` 并执行浅克隆得到 `newOrder` 之后的虚拟机内存状态。
+
+```text
+JVM
++======================================================================================================================================================+
+|                                                                                                                                                      |
+|  VM Stack                                     Heap                                                                    Method Area                    |
+|  +---------------------------------+          +-------------------------------------------------------------------+   +---------------------------+  |
+|  |                                 |          |                                                                   |   |                           |  |
+|  |                                 |          |    +-------------------------+                                    |   | 1. Class metadata         |  |
+|  |                                 |   +------+--->| TotalPrice (0x1111)     |                                    |   | 2. Method bytecode        |  |
+|  |                                 |   |      |    | number = 10000          |                                    |   | 3. Run-time constant pool |  |
+|  |                                 |   |      |    +-------------------------+                                    |   | ...                       |  |
+|  |                                 |   |      |                  ^      ^                                         |   |                           |  |
+|  |                                 |   |      |                  |      +---------------------------------------+ |   |                           |  |
+|  |                                 |   |      |                  +--------------+                               | |   |                           |  |
+|  | +-----------------------------+ |   |      |                                 |                               | |   |                           |  |
+|  | | main() Frame                | |   |      |    +-------------------------+  |  +-------------------------+  | |   |                           |  |
+|  | |                             | |   |  +---+--->| Order (0x2222)          |  |  | Order (0x3333)          |  | |   |                           |  |
+|  | |   +-----------------------+ | |   |  |   |    | totalPrice = 0x1111 ----+--+  | totalPrice = 0x1111 ----+--+ |   |                           |  |
+|  | |   |                       | | |   |  |   |    +-------------------------+     +-------------------------+    |   |                           |  |
+|  | |   +-----------------------+ | |   |  |   |                                                 ^                 |   |                           |  |
+|  | | 3 | newOrder   = 0x3333 --+-+-+---|--|---+-------------------------------------------------+                 |   |                           |  |
+|  | |   +-----------------------+ | |   |  |   |                                                                   |   |                           |  |
+|  | | 2 | order      = 0x2222 --+-+-+---|--+   |                                                                   |   |                           |  |
+|  | |   +-----------------------+ | |   |      |                                                                   |   |                           |  |
+|  | | 1 | totalPrice = 0x1111 --+-+-+---+      |                                                                   |   |                           |  |
+|  | |   +-----------------------+ | |          |                                                                   |   |                           |  |
+|  | | 0 | args                  | | |          |                                                                   |   |                           |  |
+|  | |   +-----------------------+ | |          |                                                                   |   |                           |  |
+|  | |                             | |          |                                                                   |   |                           |  |
+|  | |    Local Variable Table     | |          |                                                                   |   |                           |  |
+|  | |                             | |          |                                                                   |   |                           |  |
+|  | +-----------------------------+ |          |                                                                   |   |                           |  |
+|  +---------------------------------+          +-------------------------------------------------------------------+   +---------------------------+  |
+|                                                                                                                                                      |
++======================================================================================================================================================+
+
+```
+
+> 图例：VM Stack = 虚拟机栈，main() Frame = main 方法栈帧，Local Variable Table = 局部变量表（左侧 0、1、2、3 是槽位号；顶部空白格是绘图留白，本例的局部变量表在编译期已经确定为 4 个槽位），Heap = 堆，TotalPrice (0x1111) = 堆中的 TotalPrice 对象及其示意地址，Order (0x2222) 和 Order (0x3333) = 原 Order 对象与克隆产生的新 Order 对象及其示意地址，Method Area = 方法区（在 HotSpot JDK 8 及之后版本中通过本地内存里的元空间 Metaspace 实现），Class metadata = 类的元数据或元信息，Method bytecode = 方法的字节码，Run-time constant pool = 运行时常量池。所有 `0x....` 都是示意地址编号。箭头穿过边框时用 `+` 表示交点；`order` 的水平连线跨过 `totalPrice` 的竖线，以及 `newOrder` 的水平连线依次跨过 `totalPrice` 与 `order` 的竖线时，交叉处均保留竖线 `|` 表示跨过，各条连线彼此并不相连。原图空白处的十字准星为绘图鼠标光标，此处未予绘制。
+>
+>
+
+当程序依次执行上述语句时，内存中的变化过程如下。
+
+首先，虚拟机在 `main` 方法的栈帧中准备好局部变量表，其中 0 号槽位存放方法参数 `args` 的引用，1 号槽位 `totalPrice` 保存堆中 `TotalPrice (0x1111)` 对象的地址，该对象内部的基本类型字段 `number` 赋值为 `10000`。
+
+随后，程序创建原订单对象 `Order (0x2222)` 并将其地址存入 2 号槽位 `order`，这个对象内部的引用字段 `totalPrice` 同样保存着地址 `0x1111`，指向堆中唯一的 `TotalPrice` 实例。
+
+最后，当程序调用 `order.clone()` 执行浅克隆时，虚拟机在堆中开辟了一块新空间来存放克隆对象 `Order (0x3333)`，并将其地址写入 3 号槽位 `newOrder`。由于浅克隆只是把原对象 `Order (0x2222)` 内部的字段值原样拷贝了一份，因此新对象 `Order (0x3333)` 的 `totalPrice` 字段里存放的依然是 `0x1111`。
+
+这种共享引用的结构会带来明显的数据联动风险。如果后续代码执行 `newOrder.totalPrice.number = 20000;`，虚拟机就会顺着 `0x1111` 修改堆中唯一那个 `TotalPrice` 对象的数据，进而导致通过原对象读取 `order.totalPrice.number` 时也变成 `20000`。
+
+---
+
+### 深克隆（Deep Clone）
+
+为了避免新旧订单互相干扰，我们需要在重写 `Order` 类的 `clone()` 方法时手动对内部的引用类型字段也执行克隆，让 `TotalPrice` 类同样实现 `Cloneable` 接口并重写 `clone()` 方法。下面的代码展示了基于 `clone()` 链式调用实现深克隆的写法。
+
+```java
+public class DeepCloneTest {
+    public static void main(String[] args) throws CloneNotSupportedException {
+        TotalPrice totalPrice = new TotalPrice(10000); // 1 号槽位：0x1111
+        Order order = new Order(totalPrice);           // 2 号槽位：0x2222
+        Order newOrder = (Order) order.clone();        // 3 号槽位：0x3333（深克隆）
+    }
+}
+
+class TotalPrice implements Cloneable {
+    int number;
+
+    public TotalPrice(int number) {
+        this.number = number;
+    }
+
+    @Override
+    protected Object clone() throws CloneNotSupportedException {
+        // TotalPrice 内部只有基本数据类型 int，直接调用 super.clone() 即可完成值拷贝
+        return super.clone();
+    }
+}
+
+class Order implements Cloneable {
+    TotalPrice totalPrice;
+
+    public Order(TotalPrice totalPrice) {
+        this.totalPrice = totalPrice;
+    }
+
+    @Override
+    protected Object clone() throws CloneNotSupportedException {
+        // 第一步：先克隆外层的 Order 对象，得到新对象（0x3333）
+        Order clonedOrder = (Order) super.clone();
+        // 第二步：再把内部引用的 TotalPrice 对象也克隆一份（0x6666），并赋给新订单
+        if (this.totalPrice != null) {
+            clonedOrder.totalPrice = (TotalPrice) this.totalPrice.clone();
+        }
+        return clonedOrder;
+    }
+}
+
+```
+
+下图展示了执行深克隆之后，新旧两个 `Order` 对象各自持有独立 `TotalPrice` 对象的虚拟机内存状态。
+
+```text
+JVM
++======================================================================================================================================================+
+|                                                                                                                                                      |
+|  VM Stack                                     Heap                                                                    Method Area                    |
+|  +---------------------------------+          +-------------------------------------------------------------------+   +---------------------------+  |
+|  |                                 |          |                                                                   |   |                           |  |
+|  |                                 |          |    +-------------------------+     +-------------------------+    |   | 1. Class metadata         |  |
+|  |                                 |   +------+--->| TotalPrice (0x1111)     |     | TotalPrice (0x6666)     |    |   | 2. Method bytecode        |  |
+|  |                                 |   |      |    | number = 10000          |     | number = 10000          |    |   | 3. Run-time constant pool |  |
+|  |                                 |   |      |    +-------------------------+     +-------------------------+    |   | ...                       |  |
+|  |                                 |   |      |                  ^                               ^                |   |                           |  |
+|  |                                 |   |      |                  |                               |                |   |                           |  |
+|  |                                 |   |      |                  +--------------+                +--------------+ |   |                           |  |
+|  | +-----------------------------+ |   |      |                                 |                               | |   |                           |  |
+|  | | main() Frame                | |   |      |    +-------------------------+  |  +-------------------------+  | |   |                           |  |
+|  | |                             | |   |  +---+--->| Order (0x2222)          |  |  | Order (0x3333)          |  | |   |                           |  |
+|  | |   +-----------------------+ | |   |  |   |    | totalPrice = 0x1111 ----+--+  | totalPrice = 0x6666 ----+--+ |   |                           |  |
+|  | |   |                       | | |   |  |   |    +-------------------------+     +-------------------------+    |   |                           |  |
+|  | |   +-----------------------+ | |   |  |   |                                                 ^                 |   |                           |  |
+|  | | 3 | newOrder   = 0x3333 --+-+-+---|--|---+-------------------------------------------------+                 |   |                           |  |
+|  | |   +-----------------------+ | |   |  |   |                                                                   |   |                           |  |
+|  | | 2 | order      = 0x2222 --+-+-+---|--+   |                                                                   |   |                           |  |
+|  | |   +-----------------------+ | |   |      |                                                                   |   |                           |  |
+|  | | 1 | totalPrice = 0x1111 --+-+-+---+      |                                                                   |   |                           |  |
+|  | |   +-----------------------+ | |          |                                                                   |   |                           |  |
+|  | | 0 | args                  | | |          |                                                                   |   |                           |  |
+|  | |   +-----------------------+ | |          |                                                                   |   |                           |  |
+|  | |                             | |          |                                                                   |   |                           |  |
+|  | |    Local Variable Table     | |          |                                                                   |   |                           |  |
+|  | |                             | |          |                                                                   |   |                           |  |
+|  | +-----------------------------+ |          |                                                                   |   |                           |  |
+|  +---------------------------------+          +-------------------------------------------------------------------+   +---------------------------+  |
+|                                                                                                                                                      |
++======================================================================================================================================================+
+
+```
+
+> 图例：VM Stack = 虚拟机栈，main() Frame = main 方法栈帧，Local Variable Table = 局部变量表（左侧 0、1、2、3 是槽位号；顶部空白格为绘图留白），Heap = 堆，TotalPrice (0x1111) 和 TotalPrice (0x6666) = 原 TotalPrice 对象与深克隆新建的 TotalPrice 对象及其示意地址，Order (0x2222) 和 Order (0x3333) = 原 Order 对象与克隆得到的新 Order 对象及其示意地址，Method Area = 方法区，Class metadata = 类的元数据或元信息，Method bytecode = 方法的字节码，Run-time constant pool = 运行时常量池。所有 `0x....` 都是示意地址编号。连线穿过边框时用 `+` 表示交点，`order` 与 `newOrder` 的水平连线跨过其他竖线时均保留 `|`，各条连线互不相连。原图堆区右下角的沙漏图标为录屏鼠标光标，此处未予绘制。
+>
+>
+
+在深克隆的执行过程中，当 `Order` 类的 `clone()` 方法调用 `super.clone()` 之后，堆内存中先产生了一个新的 `Order (0x3333)` 对象，此时它的 `totalPrice` 字段暂时还指向 `0x1111`。紧接着，代码执行了 `this.totalPrice.clone()`，于是虚拟机在堆内存中又创建了第二个 `TotalPrice (0x6666)` 对象并把 `number` 字段的值 `10000` 复制过去，再把新地址 `0x6666` 赋给 `Order (0x3333)` 的 `totalPrice` 字段。
+
+完成这一步之后，原订单 `Order (0x2222)` 指向 `TotalPrice (0x1111)`，而新订单 `Order (0x3333)` 指向 `TotalPrice (0x6666)`，两条对象引用链在堆内存中完全独立。此时即便程序把 `newOrder.totalPrice.number` 改为 `20000`，受到影响的也只有 `TotalPrice (0x6666)`，原对象的 `order.totalPrice.number` 仍然保持为 `10000`。
+
+---
+
+### 浅克隆与深克隆的对比及注意事项
+
+| 对比维度 | 浅克隆（Shallow Clone） | 深克隆（Deep Clone） |
+| --- | --- | --- |
+| 基本数据类型字段 | 直接复制具体数值，新旧对象互不影响 | 直接复制具体数值，新旧对象互不影响 |
+| 引用类型字段 | 只复制引用地址，新旧对象共享同一个内部对象 | 递归创建新的内部对象并复制内容，新旧对象完全隔离 |
+| 修改内部可变对象时 | 修改新对象的内部字段会同步影响原对象 | 修改新对象的内部字段不会影响原对象 |
+| 内存开销与速度 | 只分配外层对象空间，开销小、速度快 | 需要为嵌套对象逐层分配新空间，开销更大 |
+
+在实际编写克隆逻辑时，有三个容易忽略的细节需要特别留意。
+
+* **必须实现 `Cloneable` 接口**：`Object` 类的 `clone()` 方法是 `protected` 权限的本地方法（Native Method），如果某个类重写了 `clone()` 却忘记声明 `implements Cloneable`，虚拟机在运行时会直接抛出 `CloneNotSupportedException` 异常。
+* **不可变引用类型在浅克隆中表现安全**：如果对象内部包含 `String`、`Integer` 或 `LocalDate` 这类不可变对象（Immutable Object），浅克隆虽然也会让新旧对象共享同一个字符串或数值对象的地址，但因为这类对象一旦创建就无法修改内部内容，给新对象的字段重新赋值只会把引用指向另一个新对象，因此不会污染原对象，这一点与前文「给对象的字符串字段重新赋值」一节中的内存机制完全一致。
+
+
+* **工程实践中的替代方案**：当对象嵌套层级很深时，逐层重写 `clone()` 方法既繁琐又容易漏掉某个字段，因此在实际项目开发中，开发者往往更倾向于使用拷贝构造方法（Copy Constructor，例如编写 `public Order(Order other)`）、序列化与反序列化（如借助 JSON 序列化工具），或者使用像 MapStruct 这样的编译期对象映射框架来完成深拷贝。
+
+如果你希望我把这份章节直接整合进完整的 `关于JVM.md` 中并生成一份更新后的 Markdown 文件，或者再补充一段展示“修改 `newOrder.totalPrice.number` 后内存变化”的对比代码，随时告诉我。

@@ -1,0 +1,56 @@
+server:
+  port: 8000
+
+spring:
+  application:
+    name: service-order
+  profiles:
+    active: test # 应用启动时激活 test 测试环境
+    include: feign
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848
+      config:
+        namespace: ${spring.profiles.active:dev} # 使用激活的环境，如果没有配置激活环境，默认使用 dev 开发环境
+
+logging:
+  level:
+    com.jkweilai.order.feign: debug
+
+# 启用sentinel
+feign:
+  sentinel:
+    enabled: true
+
+---
+spring:
+  config:
+    import:
+      - nacos:common.properties?group=order # 通过这种格式来说明是哪个服务的配置
+      - nacos:database.properties?group=order
+      - nacos:common.properties?group=product
+      - nacos:dababase.properties?group=product
+    activate:
+      on-profile: dev # 当开发环境激活时，导入这两个配置文件
+
+---
+spring:
+  config:
+    import:
+      - nacos:common.properties?group=order
+      - nacos:database.properties?group=order
+      - nacos:common.properties?group=product
+      - nacos:dababase.properties?group=product
+    activate:
+      on-profile: test # 当激活测试环境的时候，导入这三个配置文件。
+
+---
+spring:
+  config:
+    import:
+      - nacos:common.properties?group=order
+      - nacos:database.properties?group=order
+      - nacos:common.properties?group=product
+      - nacos:dababase.properties?group=product
+    activate:
+      on-profile: prod # 当生产环境激活时，导入这三个配置文件。

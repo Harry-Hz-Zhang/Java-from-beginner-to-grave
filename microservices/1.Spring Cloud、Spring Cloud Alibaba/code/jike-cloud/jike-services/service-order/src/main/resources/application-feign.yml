@@ -1,0 +1,21 @@
+spring:
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:  # 默认配置
+            connect-timeout: 2000
+            read-timeout: 3000
+            logger-level: full
+          service-product: # 精确配置（Feign的名字），有精确的走精确的，没有精确的走默认的。
+            connect-timeout: 3000 # 连接超时
+            read-timeout: 10000 # 请求处理超时（业务处理超时）
+            logger-level: full
+            #retryer: feign.Retryer.Default
+#            request-interceptors:
+#              - com.jkweilai.order.interceptor.ApiKeyRequestInterceptor
+    sentinel:
+      transport:
+        dashboard: localhost:8080
+      eager: true
+      web-context-unify: false

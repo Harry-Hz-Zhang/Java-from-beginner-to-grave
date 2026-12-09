@@ -18,6 +18,10 @@
         <module>javaSE-11-thread</module>
         <module>javaSE-04-OO</module>
         <module>javaSE-00-acm</module>
+        <module>javaSE-05-array</module>
+        <module>javaSE-05-01-unit-test</module>
+        <module>javaSE-06-exception</module>
+        <module>javaSE-07-core-classes</module>
     </modules>
 
     <properties>

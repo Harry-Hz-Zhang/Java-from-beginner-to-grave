@@ -9,5 +9,9 @@ public class TestUser {
 //        System.out.println(user.defaultVar);  // X
 //        System.out.println(user.protectedVar);  // X
         System.out.println(user.publicVar);
+
+        SubUser user_ = new SubUser();
+
+        user_.Test();
     }
 }

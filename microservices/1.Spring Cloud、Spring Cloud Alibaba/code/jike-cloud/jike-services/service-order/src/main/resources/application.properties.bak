@@ -1,0 +1,17 @@
+# 指定当前项目的名字，默认情况下这个名字会被注册到nacos注册中心上，作为服务的名字。
+spring.application.name=service-order
+
+# 当前服务的端口
+server.port=8000
+
+# nacos服务器的地址
+# 服务在启动的时候，会自动将当前服务的IP地址和PORT发送给nacos注册中心，nacos注册中心会完成自动注册。
+spring.cloud.nacos.server-addr=127.0.0.1:8848
+
+#spring.config.import=nacos:service-order-dev.properties
+
+# 注意：导入顺序是遵循从右向左导入。
+# 先导入的优先级较高。也就是说：common.properties 和 service-order-dev.properties 有相同键时，采用 common.properties的配置。
+spring.config.import=nacos:common.properties,nacos:service-order-dev.properties
+
+order.inventory.timeout=5000

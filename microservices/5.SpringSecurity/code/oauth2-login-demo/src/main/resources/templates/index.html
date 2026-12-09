@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Spring Security - OAuth 2 Login</title>
+    <meta charset="utf-8"/>
+</head>
+<body>
+<h1>OAuth 2 Login with Spring Security</h1>
+
+<div>
+    <p>请使用以下方式登录获取 JWT Token：</p>
+    <a href="/oauth2/authorization/github">使用GitHub登录</a>
+</div>
+
+<div>
+    <p>登录成功后，请在响应中获取 JWT token，然后使用以下命令测试API：</p>
+    <pre>
+# 测试公开端点
+curl http://localhost:8080/api/public
+
+# 测试受保护端点（需要JWT token）
+curl -H "Authorization: Bearer YOUR_TOKEN" http://localhost:8080/api/protected
+    </pre>
+</div>
+
+</body>
+</html>
