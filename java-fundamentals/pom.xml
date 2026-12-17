@@ -22,6 +22,9 @@
         <module>javaSE-05-01-unit-test</module>
         <module>javaSE-06-exception</module>
         <module>javaSE-07-core-classes</module>
+        <module>javaSE-08-generics-compare</module>
+        <module>javaSE-09-collections</module>
+        <module>javaSE-10-IO</module>
     </modules>
 
     <properties>

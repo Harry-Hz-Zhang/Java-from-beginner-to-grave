@@ -5,11 +5,17 @@ import java.util.Arrays;
  * 2. 这个工具类构造方法是私有化的，因为工具类中所有的方法都是静态的，调用时不需要new对象。
  * 3. 需要掌握的数组工具类中的方法：
  *      public static String toString(Type[] arr)
+ *
  *      public static boolean equals(Type[] a1, Type[] a2)
+ *
  *      public static void sort(Type[] arr)
+ *
  *      public static int binarySearch(Type[] arr, Type key)
+ *
  *      public static void fill(Type[] a, Type val)
+ *
  *      public static Type[] copyOf(Type[] original, Type newLength)
+ *
  */
 
 public class ArraysTest {
