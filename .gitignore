@@ -28,9 +28,14 @@ out/
 # VS Code workspace settings
 /.vscode/
 
-# Local MySQL lab credentials
+# 本地 Agent / 工具配置
+/.codex/
+/.github/
+
+# Local MySQL lab credentials & OAuth2 secrets
 /spring/mysql-lab/.env
 /spring/spring-08-mybatis/src/main/resources/jdbc-local.properties
+/microservices/5.SpringSecurity/code/oauth2-login-demo/src/main/resources/application.yml
 
 # 超过 GitHub 单文件 100MB 限制，无法提交（需要时自行下载）
 microservices/3.RabbitMQ/tools/rabbitmq3.13.tar
